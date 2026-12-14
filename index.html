@@ -891,10 +891,14 @@ const UTM_CATS = [
   ["mie_manos_y_pies",  "manosypies", "Manos y pies en una sola cita, con la misma técnica."],
   ["jue_colores_otono", "manos",      "Escoge tu servicio y en la cita tu técnica te ayuda a escoger el color."]
 ];
+/* El orden manda: la primera que casa gana. Se compara sin acentos y en minúsculas, así que sirve
+   igual para utm_content ("c01_manos_pies") que para utm_term de Google ("uñas acrílicas cerca de mi").
+   14-dic-2026: manos y pies antes que pies (c01_manos_pies caía en pedicura); gel tips antes que gel. */
 const UTM_PALABRAS = [
   [/head_?spa|headspa/, "headspa"],
-  [/retoque/, "retoques"], [/manos_y_pies|combo/, "manosypies"], [/pedi|pies/, "pedicura"],
-  [/acril|foto|set/, "acrilico"], [/builder|gel|mani|manos|color/, "manos"]
+  [/retoque|relleno|fill/, "retoques"], [/manos[ _-]*(y[ _-]*)?pies|combo/, "manosypies"],
+  [/gel[ _-]?tips?|gel[ _-]?x/, "geltips"], [/pedi|pies/, "pedicura"],
+  [/acril|acryl|foto|set/, "acrilico"], [/builder|gel|mani|manos|color/, "manos"]
 ];
 const API = "https://trend-nails-reservas.elvysrivera.workers.dev";                     // Apps Script de esta página (el token vive allá)
 const TZ = "America/Puerto_Rico", OFFSET = "-04:00", DIAS = 21;
@@ -1775,13 +1779,23 @@ let catActiva = null, catTocada = false;
 /* La categoría del anuncio sale SOLO de la URL de esta visita: un clic de hace 60 días no
    debe abrir "Retoques". */
 function catDeUtm(utm){
-  const u = String(utm || "").trim().toLowerCase();
+  const u = String(utm || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\+/g, " ").trim().toLowerCase();
   if(!u) return null;
   for(const [clave, cat, nota] of UTM_CATS) if(u === clave || u.startsWith(clave)) return {cat, nota};
   for(const [re, cat] of UTM_PALABRAS) if(re.test(u)) return {cat, nota:""};
   return {cat:"top", nota:""};
 }
-const UTM_VISITA = catDeUtm(paramVisita("utm_content"));
+/* 14-dic-2026: ?cat=clave manda si la clave existe. Si utm_content no dice nada (daría "Lo más pedido"),
+   se prueba con utm_term, que Google Ads llena con la palabra clave ({keyword}). */
+const UTM_VISITA = (() => {
+  const cat = paramVisita("cat").trim().toLowerCase();
+  if(CATS.some(([k]) => k === cat)) return {cat, nota:""};
+  const c = catDeUtm(paramVisita("utm_content"));
+  if(c && c.cat !== "top") return c;
+  const t = catDeUtm(paramVisita("utm_term"));
+  if(t && t.cat !== "top") return t;
+  return c || t;
+})();
 function pintarCats(){
   $("svcCats").innerHTML = CATS.map(([k,n]) =>
     `<button class="cat" data-cat="${k}" aria-pressed="${catActiva===k}">${esc(n)}</button>`).join("");
