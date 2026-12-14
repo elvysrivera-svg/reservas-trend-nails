@@ -583,6 +583,23 @@
   #scr-conf .sms-op:not([hidden]) ~ .sms-ya:not([hidden]){margin-top:8px; padding-top:8px}
   #scr-conf .sms-n{margin-top:8px}
   #confNota{margin-top:12px}
+  /* 14-dic-2026 · prueba: "Lo más pronto" arriba de "Elige tu hora", y confirmar más corto. */
+  #pronto{margin:0 0 18px}
+  #pronto .lbl{display:block; margin:0 0 8px}
+  .pronto{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .pronto .hour{display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 6px; border-radius:16px; line-height:1.2}
+  .pronto .hour span{font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--lacquer)}
+  .pronto .hour[aria-pressed=true] span{color:var(--on-gold)}
+  .pronto .hour.otra{grid-column:1 / -1; flex-direction:row; justify-content:center; gap:8px; border-style:dashed}
+  #scr-conf .mas{margin:2px 0 10px}
+  #scr-conf .mas > summary{cursor:pointer; list-style:none; font-size:13px; color:var(--lacquer); padding:8px 2px; min-height:44px; display:flex; align-items:center}
+  #scr-conf .mas > summary::-webkit-details-marker{display:none}
+  #scr-conf .mas > summary::before{content:"+ "; margin-right:4px}
+  #scr-conf .mas[open] > summary::before{content:"\2212  "}
+  #confResumen.corto{display:block; padding:12px 16px}
+  #confResumen.corto div{display:block; padding:0; border:0; background:none}
+  #confResumen.corto .r1{font-family:var(--serif); font-style:italic; font-size:21px; line-height:1.25; color:var(--ink)}
+  #confResumen.corto .r2{font-size:13px; line-height:1.45; color:var(--ink-soft); margin-top:4px}
   /* El botón se queda pegado abajo, sobre una franja negra, mientras la clienta no ha bajado hasta
      su sitio; al llegar, se queda en su lugar después de las casillas. Es el mismo botón en el mismo
      orden del código (lectores de pantalla y teclado igual que antes). Sin clip-path no se pega
@@ -730,6 +747,8 @@
     <button class="back" id="horaBack">← Cambiar servicios</button>
     <h2 id="horaTitulo" tabindex="-1">Elige tu <em>hora</em></h2>
     <p class="sub" id="horaSub"></p>
+    <!-- 14-dic-2026 · prueba: la próxima hora libre, de una vez, sin buscar día por día. -->
+    <div id="pronto" hidden></div>
     <div id="tecWrap">
       <label class="lbl" id="tecLbl">Con quién</label>
       <div class="cats" id="tecChips" role="group" aria-labelledby="tecLbl"></div>
@@ -743,18 +762,16 @@
   <section class="scr" id="scr-conf" hidden>
     <button class="back" id="confBack" data-go="scr-hora">← Cambiar la hora</button>
     <h2 id="confTitulo" tabindex="-1">Confirma tu <em>cita</em></h2>
-    <p class="sub">Revisa que todo esté bien.</p>
     <div class="resumen" id="confResumen"></div>
     <p class="quien" id="confQuien" hidden><button class="linkish" id="btnNoSoyYo">¿No eres tú? Cambia los datos</button></p>
     <div id="confDatos" hidden>
       <p class="eyebrow">Tus datos</p>
-      <p class="datos-n">Si ya has venido, usa el mismo teléfono y el mismo nombre.</p>
-      <div class="row fld">
-        <div><label class="lbl" for="cfFn">Nombre</label><input type="text" id="cfFn" autocomplete="given-name" placeholder="María" enterkeyhint="next" aria-describedby="cfFnErr"><p class="campo-err" id="cfFnErr" role="alert" hidden></p></div>
-        <div><label class="lbl" for="cfLn">Apellido</label><input type="text" id="cfLn" autocomplete="family-name" placeholder="Rivera" enterkeyhint="next"></div>
-      </div>
-      <div class="fld"><label class="lbl" for="cfPh">Teléfono</label><input type="tel" id="cfPh" inputmode="tel" autocomplete="tel" placeholder="(787) 123-4567" maxlength="20" enterkeyhint="next" aria-describedby="cfPhErr"><p class="campo-err" id="cfPhErr" role="alert" hidden></p></div>
-      <div class="fld"><label class="lbl" for="cfEm">Correo <span class="opc">(opcional)</span></label><input type="email" id="cfEm" inputmode="email" autocomplete="email" placeholder="maria@correo.com" enterkeyhint="done" aria-describedby="cfEmErr"><p class="campo-err" id="cfEmErr" role="alert" hidden></p><p class="ayuda">Para mandarte la confirmación también por correo.</p></div>
+      <div class="fld"><label class="lbl" for="cfFn">Nombre</label><input type="text" id="cfFn" autocomplete="given-name" placeholder="María" enterkeyhint="next" aria-describedby="cfFnErr"><p class="campo-err" id="cfFnErr" role="alert" hidden></p></div>
+      <div class="fld"><label class="lbl" for="cfPh">Teléfono</label><input type="tel" id="cfPh" inputmode="tel" autocomplete="tel" placeholder="(787) 123-4567" maxlength="20" enterkeyhint="done" aria-describedby="cfPhErr"><p class="campo-err" id="cfPhErr" role="alert" hidden></p><p class="ayuda">Si ya has venido, usa el mismo teléfono.</p></div>
+      <details class="mas" id="cfMas"><summary>Apellido y correo (opcional)</summary>
+        <div class="fld"><label class="lbl" for="cfLn">Apellido</label><input type="text" id="cfLn" autocomplete="family-name" placeholder="Rivera" enterkeyhint="next"></div>
+        <div class="fld"><label class="lbl" for="cfEm">Correo</label><input type="email" id="cfEm" inputmode="email" autocomplete="email" placeholder="maria@correo.com" enterkeyhint="done" aria-describedby="cfEmErr"><p class="campo-err" id="cfEmErr" role="alert" hidden></p><p class="ayuda">Para mandarte la confirmación también por correo.</p></div>
+      </details>
     </div>
     <div id="smsSlotConf"></div>
     <div class="aviso err" id="errConf" role="alert" hidden></div>
@@ -1450,11 +1467,15 @@ for(const id of ["inPh","nvPh","cfPh"]){
 $("cfFn").addEventListener("input", () => campoError("cfFn", ""));
 /* Con el teclado abierto, "Siguiente" pasa al campo de abajo. En el último se cierra el teclado y se
    enseñan las casillas con el botón; no se confirma solo. */
-const CAMPOS_CONF = ["cfFn","cfLn","cfPh","cfEm"];
-CAMPOS_CONF.forEach((id, i) => $(id).addEventListener("keydown", e => {
+/* 14-dic-2026 · prueba: a la vista solo van nombre y teléfono; apellido y correo, si abre "Apellido y
+   correo (opcional)". El orden sigue lo que se ve. */
+const CAMPOS_CONF = ["cfFn","cfPh","cfLn","cfEm"];
+const camposConf = () => $("cfMas").open ? CAMPOS_CONF : CAMPOS_CONF.slice(0, 2);
+CAMPOS_CONF.forEach(id => $(id).addEventListener("keydown", e => {
   if(e.key !== "Enter") return;
   if(typeof e.preventDefault === "function") e.preventDefault();
-  const sig = i + 1 < CAMPOS_CONF.length ? $(CAMPOS_CONF[i + 1]) : null;
+  const lista = camposConf(), i = lista.indexOf(id);
+  const sig = i >= 0 && i + 1 < lista.length ? $(lista[i + 1]) : null;
   if(sig){ sig.focus(); return; }
   const el = $(id), b = $("btnConf");
   if(typeof el.blur === "function") el.blur();
@@ -2026,6 +2047,7 @@ function pintarHoras(){
   const nom = mover ? nombreSvc(S.mover.c, S.mover.t) : titulo();
   $("horaSub").textContent = nom + " · " + fmtDur(durReservada());
   pintarTecChips();
+  $("pronto").hidden = true; $("pronto").innerHTML = "";
   $("dias").innerHTML = "";
   $("horasWrap").innerHTML = `<div class="estado"><div class="spin"></div>Buscando espacios libres…</div>`;
   pintarBarra();
@@ -2054,6 +2076,11 @@ function pintarHoras(){
       return;
     }
     elegirDia(diaPrevio && conHoras.includes(diaPrevio) ? diaPrevio : conHoras[0]);
+    pintarPronto(conHoras, vigente);
+    if(S.pendiente != null){
+      const h = $("horasWrap").querySelector(`[data-min="${S.pendiente}"]`); S.pendiente = null;
+      if(h) h.click();
+    }
     medir("horas_resultado", {...base, resultado:"con_horas", dias_con_horas:conHoras.length});
   }).catch(e => {
     if(!vigente()) return;
@@ -2085,16 +2112,14 @@ $("dias").addEventListener("click", e => {
 });
 function elegirDia(f){
   S.dia = f; S.hora = null; S.tecHora = null;
+  $("pronto").querySelectorAll("[data-pf]").forEach(x => x.setAttribute("aria-pressed", "false"));
   pintarDias();
   const el = $("dias").querySelector(`[data-dia="${f}"]`);
   if(el) el.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"});
   /* GHL ofrece comienzos cada 5 minutos: 34 botones para un servicio corto es ruido.
      Enseñamos los cuartos en punto, y si ese día quedan menos de 3 así, mostramos todos
      (nunca escondemos el único hueco que queda). Cambia PASO a 5 para verlos todos. */
-  const PASO = 15;
-  const todas = S.dias.dias[f] || [];
-  const limpias = todas.filter(m => m % PASO === 0);
-  const mins = limpias.length >= 3 ? limpias : todas;
+  const mins = minsVisibles(f);
   const grupos = [["Mañana", m => m < 12*60], ["Tarde", m => m >= 12*60 && m < 17*60], ["Noche", m => m >= 17*60]];
   let h = "";
   for(const [nom, filtro] of grupos){
@@ -2107,6 +2132,67 @@ function elegirDia(f){
   $("horasWrap").innerHTML = h || `<div class="vacio">Ese día ya está lleno. Prueba con otro.</div>`;
   pintarBarra();
 }
+function minsVisibles(f){
+  const PASO = 15;
+  const todas = (S.dias && S.dias.dias[f]) || [];
+  const limpias = todas.filter(m => m % PASO === 0);
+  return limpias.length >= 3 ? limpias : todas;
+}
+/* 14-dic-2026 · prueba. "Lo más pronto": hasta 4 horas libres, las más cercanas, dos por día como
+   mucho (la primera y otra 3 horas o más después), para que se vean opciones de días distintos. Con una técnica escogida y un solo servicio, si con cualquiera
+   hay algo antes, se ofrece también (una sola consulta más, la misma que hace "Cualquiera"). */
+function diaPronto(f){
+  const hoy = hoyPR();
+  // "Mañana" a secas se confunde con la franja de la mañana: el día con su fecha.
+  return f === hoy ? "Hoy" : fechaCorta(f);
+}
+function pintarPronto(conHoras, vigente){
+  const el = $("pronto"), ops = [];
+  for(const f of conHoras){
+    const ms = minsVisibles(f);
+    if(!ms.length) continue;
+    ops.push({f, m:ms[0]});
+    const tarde = ms.find(m => m >= ms[0] + 180);
+    if(tarde != null && ops.length < 4) ops.push({f, m:tarde});
+    if(ops.length >= 4) break;
+  }
+  if(!ops.length){ el.hidden = true; el.innerHTML = ""; return; }
+  const boton = (o, i) => `<button class="hour" data-pf="${o.f}" data-pm="${o.m}" data-pi="${i}" aria-pressed="false"><span>${esc(diaPronto(o.f))}</span>${horaNB(o.m)}</button>`;
+  el.innerHTML = `<label class="lbl">Lo más pronto</label><div class="pronto">${ops.map(boton).join("")}</div>`;
+  el.hidden = false;
+  // Con el enlace de una técnica (?tecnica=, el de sus anuncios) no se ofrece otra.
+  if(!S.tec || S.tec === PREF_TEC || S.svcs.length !== 1 || S.modo === "mover") return;
+  const primero = ops[0], tec = DATA.staff[S.tec] || "";
+  huecos(S.svcs[0].id, null).then(d => {
+    if(!vigente() || S.tec == null) return;
+    const hoy = hoyPR(), ahora = ahoraMin();
+    for(const f of Object.keys(d).sort()){
+      const ms = (d[f] || []).filter(m => (f !== hoy || m >= ahora + 30) && m % 15 === 0);
+      if(!ms.length) continue;
+      const m = ms[0];
+      if(f < primero.f || (f === primero.f && m + 60 <= primero.m)){
+        el.querySelector(".pronto").insertAdjacentHTML("beforeend",
+          `<button class="hour otra" data-cf="${f}" data-cm="${m}"><span>Antes con otra técnica</span>${esc(diaPronto(f))}, ${horaNB(m)}</button>`);
+      }
+      return;
+    }
+  }).catch(() => {});
+}
+$("pronto").addEventListener("click", e => {
+  const o = e.target.closest("[data-cf]");
+  if(o){
+    S.tec = null; S.dia = o.dataset.cf; S.pendiente = +o.dataset.cm;
+    medir("tecnica_elegida", {tipo:"cualquiera", via:"lo_mas_pronto"});
+    pintarHoras();
+    return;
+  }
+  const b = e.target.closest("[data-pf]"); if(!b) return;
+  elegirDia(b.dataset.pf);
+  const h = $("horasWrap").querySelector(`[data-min="${b.dataset.pm}"]`);
+  if(h) h.click();
+  $("pronto").querySelectorAll("[data-pf]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  medir("lo_mas_pronto", {pos:+b.dataset.pi});
+});
 $("horasWrap").addEventListener("click", e => {
   const a = e.target.closest("[data-accion]");
   if(a){
@@ -2195,6 +2281,14 @@ function pintarResumenConf(){
   const dur = durReservada();
   const {suma, todos} = totPrecio();
   const tec = S.tecHora ? DATA.staff[S.tecHora] : (mover ? nombreTec(S.mover.u) : "");
+  /* 14-dic-2026 · prueba: para la nueva, el resumen en dos líneas (cuándo, y qué, con quién y cuánto). */
+  const cr = $("confResumen");
+  if(cr.classList) cr.classList.toggle("corto", !mover && !con);
+  if(!mover && !con){
+    $("confResumen").innerHTML = `<div class="r1">${esc(fechaLarga(S.dia))}, ${horaNB(S.hora)} a ${horaNB(S.hora + dur)}</div>` +
+      `<div class="r2">${esc(titulo())} · ${esc(tec ? "con " + tec : "con la primera disponible")}${suma ? ` · desde $${suma}${todos ? "" : "+"}` : ""}</div>`;
+    return;
+  }
   $("confResumen").innerHTML = filas([
     ["Servicio",    mover ? nombreSvc(S.mover.c, S.mover.t) : titulo()],
     ["Día y hora",  `${fechaLarga(S.dia)}, ${horaNB(S.hora)} a ${horaNB(S.hora + dur)}`],
@@ -2227,6 +2321,7 @@ function copiarDatos(){
   poner("cfLn", $("nvLn").value.trim());
   poner("cfPh", fmtTel($("nvPh").value || $("inPh").value));
   poner("cfEm", $("nvEm").value.trim());
+  if($("cfLn").value || $("cfEm").value) $("cfMas").open = true;
 }
 /* La confirmación por WhatsApp sale siempre al reservar (34 de 34 desde el 22-sep); al
    reagendar no se promete, porque el cambio no la dispara. */
@@ -2252,7 +2347,7 @@ function validarDatos(){
   limpiarCampos();
   if(fn.length < 2){ campoError("cfFn","Escribe tu nombre."); $("cfFn").focus(); return false; }
   if(ph.length !== 10){ campoError("cfPh","Escribe los 10 dígitos de tu teléfono."); $("cfPh").focus(); return false; }
-  if(em && !CORREO_OK.test(em)){ campoError("cfEm","Revisa tu correo o déjalo en blanco."); $("cfEm").focus(); return false; }
+  if(em && !CORREO_OK.test(em)){ $("cfMas").open = true; campoError("cfEm","Revisa tu correo o déjalo en blanco."); $("cfEm").focus(); return false; }
   return true;
 }
 /* ¿Sigue en "Confirma tu cita" con lo mismo que confirmó? */
