@@ -211,6 +211,12 @@
   @media (max-width:400px){
     .marca-logo{width:76px; height:76px}
   }
+  /* Aviso de domingos: una línea dorada bajo el logo, sin empujar la lista. */
+  .domingos{
+    margin:8px auto 0; padding:6px 14px; max-width:max-content; text-align:center;
+    font-size:13px; line-height:1.35; letter-spacing:.02em; color:var(--lacquer);
+    border:1px solid var(--lacquer-line); border-radius:999px; background:var(--lacquer-soft);
+  }
 
   /* ---------- tipografía ---------- */
   h2{
@@ -630,6 +636,9 @@
     </div>
   </header>
 
+  <!-- Domingos abiertos (14-dic-2026). "desde el 20 de diciembre" se oculta sola desde el 20, hora de PR. -->
+  <p class="domingos" id="avisoDomingos">Ahora abrimos los domingos, de 11:00&nbsp;AM a 4:00&nbsp;PM<span id="domDesde">, desde el 20 de diciembre</span>.</p>
+
   <main>
 
   <!-- ============ 1. "Ya he venido": teléfono + nombre, UNA sola consulta ============
@@ -972,6 +981,11 @@ function hoyPR(){
   const p = new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   return p;
 }
+/* Aviso de domingos (14-dic-2026): "desde el 20 de diciembre" sale solo hasta el 19, hora de PR. */
+(() => {
+  const s = document.getElementById("domDesde");
+  if(s && hoyPR() >= "2026-12-20") s.hidden = true;
+})();
 function ahoraMin(){
   const p = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date());
   return (+p.slice(0,2))*60 + (+p.slice(3,5));
