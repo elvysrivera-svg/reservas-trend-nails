@@ -597,6 +597,23 @@
   .pronto .hour span{font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--lacquer)}
   .pronto .hour[aria-pressed=true] span{color:var(--on-gold)}
   .pronto .hour.otra{grid-column:1 / -1; flex-direction:row; justify-content:center; gap:8px; border-style:dashed}
+  /* 16-dic-2026 · prueba: cada técnica con su próxima hora libre debajo del nombre. */
+  #tecChips .cat.tec{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:52px; padding:7px 12px; border-radius:16px; line-height:1.2}
+  #tecChips .tec-n{display:flex; align-items:center; font-size:12.5px}
+  #tecChips .tec-p{font-size:10.5px; font-weight:500; letter-spacing:0; color:var(--lacquer); font-variant-numeric:tabular-nums}
+  #tecChips .cat.sin .tec-p{color:var(--ink-faint)}
+  #tecChips .cat[aria-pressed=true] .tec-p{color:rgba(0,0,0,.66)}
+  /* 16-dic-2026 · prueba: en "Elige tu hora" y en "Confirma tu cita", cabecera corta. El logo grande y
+     el aviso de domingos se quedan en servicios. Medido el 16-dic: logo, aviso, título y subtítulo
+     ocupaban 385 de 844 px antes de lo que se toca. */
+  body[data-pantalla="scr-hora"] header.brand, body[data-pantalla="scr-conf"] header.brand{padding:8px 0 0}
+  body[data-pantalla="scr-hora"] .marca-logo, body[data-pantalla="scr-conf"] .marca-logo{width:44px; height:44px}
+  body[data-pantalla="scr-hora"] .domingos, body[data-pantalla="scr-conf"] .domingos{display:none}
+  body[data-pantalla="scr-hora"] .hdr-act, body[data-pantalla="scr-conf"] .hdr-act{top:4px}
+  #scr-hora > .back{margin-top:0}
+  #scr-hora > h2{font-size:32px; margin-top:0}
+  #scr-hora > h2::after{margin-top:10px}
+  #scr-hora > .sub{font-size:17px; margin:8px auto 14px}
   #scr-conf .mas{margin:2px 0 10px}
   #scr-conf .mas > summary{cursor:pointer; list-style:none; font-size:13px; color:var(--lacquer); padding:8px 2px; min-height:44px; display:flex; align-items:center}
   #scr-conf .mas > summary::-webkit-details-marker{display:none}
@@ -620,6 +637,109 @@
     }
     /* Un campo o una casilla que recibe el foco no se esconde detrás de la franja del botón. */
     html:has(#scr-conf:not([hidden])){scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  }
+
+  /* ===== 16-dic-2026 (tarde) · prueba: letras más claras, lo importante resaltado y movimiento =====
+     Pedido de Elvys: «que se vea más clara las palabras y sombreados o enaltece los puntos importantes,
+     dinámica y con movimiento». Solo la paleta de la marca (negro, champagne gold, blanco suave, gris
+     claro), con transparencias. Movimiento: solo transform y opacity, de 120 a 300 ms, y nada empieza
+     invisible: lo que entra arranca ya legible, así no retrasa la hora. Sin movimiento si el teléfono
+     lo pide (prefers-reduced-motion). */
+  :root{
+    --ink-faint:rgba(200,200,200,.8);            /* gris claro de la marca; antes #9A958C, más apagado */
+    --line:rgba(197,165,114,.34); --line-soft:rgba(242,242,242,.10);
+    --brillo:0 0 0 3px rgba(197,165,114,.22), 0 10px 26px -10px rgba(197,165,114,.75);
+  }
+  input::placeholder{color:rgba(200,200,200,.5)}
+  /* Etiquetas: un punto más grandes y más gruesas; ya no se pierden. */
+  label.lbl, .hgroup h3, .eyebrow{font-size:12px; font-weight:600; letter-spacing:.2em}
+  label.lbl span{color:var(--ink-soft)}
+  .back{color:var(--ink-soft); font-size:12.5px; font-weight:600}
+  /* En qué paso va: tres rayitas y el número, a la derecha de «volver». */
+  .scr{position:relative}
+  #scr-hora > .back, #scr-conf > .back{letter-spacing:.13em}
+  .pasos{
+    position:absolute; right:0; top:15px; margin:0; display:flex; align-items:center; gap:4px;
+    font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--lacquer);
+  }
+  .pasos i{display:block; width:12px; height:3px; border-radius:2px; background:var(--line)}
+  .pasos i.hecho{background:var(--lacquer-line)}
+  .pasos i.ahora{width:20px; background:var(--lacquer)}
+  .pasos span{margin-left:6px}
+
+  /* Lo más pronto: atajos con fondo dorado suave y borde de la marca. */
+  .pronto .hour{
+    border-color:var(--lacquer-line); background:linear-gradient(180deg, rgba(197,165,114,.13), rgba(197,165,114,.03));
+    font-size:16px; font-weight:600; color:var(--ink); box-shadow:0 8px 22px -16px rgba(197,165,114,.6);
+  }
+  .pronto .hour span{font-size:11.5px; font-weight:600}
+  .pronto .hour[aria-pressed=true]{background:var(--lacquer)}
+  .pronto .hour[aria-pressed=true] span{color:rgba(0,0,0,.78)}
+  /* Técnicas: nombre en blanco suave y su próxima hora en dorado, las dos más grandes. */
+  #tecChips{padding-top:4px}
+  #tecChips .cat.tec{background:rgba(197,165,114,.05); min-height:56px; padding:8px 12px}
+  #tecChips .tec-n{font-size:13px; font-weight:600; color:var(--ink)}
+  #tecChips .tec-p{font-size:12px; font-weight:600}
+  #tecChips .cat.sin{background:transparent}
+  #tecChips .cat.sin .tec-n{color:var(--ink-soft)}
+  #tecChips .cat[aria-pressed=true]{background:var(--lacquer)}
+  #tecChips .cat[aria-pressed=true] .tec-n{color:var(--on-gold)}
+  #tecChips .cat[aria-pressed=true] .tec-p{color:rgba(0,0,0,.8)}
+  /* Días y horas: borde que se ve y número más claro. */
+  .day span{color:var(--ink-soft); font-weight:600}
+  .day[aria-pressed=true] span{color:rgba(0,0,0,.75)}
+  .hour{font-size:14.5px; font-weight:600; background:rgba(197,165,114,.04)}
+  /* Lo escogido (técnica, día, hora, categoría): dorado con un halo suave, bien visible. */
+  .hour[aria-pressed=true], .cat[aria-pressed=true]{box-shadow:var(--brillo)}
+  .day[aria-pressed=true]{box-shadow:0 0 0 3px rgba(197,165,114,.22)}     /* solo el aro: la fila de días recorta el halo */
+  /* Barra de abajo: línea dorada y sombra hacia arriba, para que se vea qué escogió. */
+  .barra{border-top-color:var(--lacquer-line); box-shadow:0 -14px 30px -14px rgba(0,0,0,.95)}
+  .barra-s{font-size:12.5px; font-weight:500}
+  /* Confirmar: el resumen de la cita con borde y fondo dorado suave. */
+  #confResumen.corto{border-color:var(--lacquer-line); background:linear-gradient(180deg, rgba(197,165,114,.12), rgba(197,165,114,.03)); box-shadow:0 12px 30px -20px rgba(197,165,114,.55)}
+  #confResumen.corto .r1{font-size:22px}
+  #confResumen.corto .r2{color:var(--ink)}
+  .ayuda, #scr-conf .datos-n{color:var(--ink-soft)}
+  .sms-op{color:var(--ink)}
+
+  /* ---------- movimiento ---------- */
+  /* Medido el 16-dic con GHL fijo: arrancando en .25 y .35, la primera hora se veía tenue casi 0.2 s.
+     Ahora la pantalla arranca en .7 y las horas en .8: se leen desde el primer cuadro. */
+  @keyframes pantalla{from{opacity:.7; transform:translateY(8px)}}
+  @keyframes entra{from{opacity:.8; transform:translateY(6px)}}
+  @keyframes llega{from{opacity:.35; transform:translateY(3px)}}
+  @keyframes pop{0%{transform:scale(.94)} 60%{transform:scale(1.03)} 100%{transform:scale(1)}}
+  @keyframes sube{from{opacity:.4; transform:translateY(22px)}}
+  @keyframes brillo{0%{opacity:0; transform:scale(1)} 35%{opacity:.7} 100%{opacity:0; transform:scale(1.07, 1.22)}}
+  /* Pantalla nueva: entra corta. Sin "fill" hacia adelante: al terminar no deja transform puesto. */
+  .scr:not([hidden]){animation:pantalla .2s cubic-bezier(.2,.7,.2,1) backwards}
+  /* Las horas y los atajos llegan en cascada corta: mañana, tarde y noche una detrás de otra (la
+     última empieza a los 0.1 s). Se anima el grupo, no cada botón, para que escoger o soltar una
+     hora no la vuelva a hacer entrar. */
+  .pronto, .hgroup{animation:entra .2s ease-out backwards}
+  .hgroup:nth-child(2){animation-delay:.05s}
+  .hgroup:nth-child(3){animation-delay:.1s}
+  /* La próxima hora de cada técnica aparece con un fundido corto cuando llega. */
+  #tecChips .tec-p.llega{animation:llega .25s ease-out}
+  /* Escoger algo: un «pop» corto. */
+  .hour[aria-pressed=true], .cat[aria-pressed=true], .day[aria-pressed=true]{animation:pop .24s ease-out}
+  /* Tocar: el botón se hunde un poco. */
+  .btn, .hour, .cat, .day, .svc, .sug{transition-property:transform, filter, opacity, background-color, color, border-color, box-shadow; transition-duration:.15s}
+  .btn:active:not(:disabled), .hour:active, .cat:active, .day:active:not(:disabled), .sug:active{transform:scale(.96)}
+  .svc:active{transform:scale(.99)}
+  /* La barra sube al escoger la hora y el botón principal brilla dos veces, nada más. */
+  .barra:not([hidden]){animation:sube .24s cubic-bezier(.2,.7,.2,1) backwards}
+  .barra .btn{position:relative}
+  #barraBtn::after, #btnConf::after{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0;
+    box-shadow:0 0 0 2px var(--lacquer), 0 0 22px 4px rgba(197,165,114,.55);
+    animation:brillo 1.5s ease-out .35s 2;
+  }
+  #btnConf:disabled::after, #barraBtn:disabled::after{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .scr:not([hidden]), .pronto, .hgroup, #tecChips .tec-p.llega, .hour[aria-pressed=true], .cat[aria-pressed=true],
+    .day[aria-pressed=true], .barra:not([hidden]), #barraBtn::after, #btnConf::after{animation:none !important}
+    .btn:active, .hour:active, .cat:active, .day:active, .svc:active, .sug:active{transform:none !important}
   }
 </style>
 </head>
@@ -754,12 +874,13 @@
   <!-- ============ 6. técnica, día y hora (la técnica se escoge aquí mismo desde el 17-oct) ============ -->
   <section class="scr" id="scr-hora" hidden>
     <button class="back" id="horaBack">← Cambiar servicios</button>
+    <p class="pasos" id="horaPaso" aria-hidden="true"><i class="hecho"></i><i class="ahora"></i><i></i><span>Paso 2 de 3</span></p>
     <h2 id="horaTitulo" tabindex="-1">Elige tu <em>hora</em></h2>
     <p class="sub" id="horaSub"></p>
     <!-- 14-dic-2026 · prueba: la próxima hora libre, de una vez, sin buscar día por día. -->
     <div id="pronto" hidden></div>
     <div id="tecWrap">
-      <label class="lbl" id="tecLbl">Con quién</label>
+      <label class="lbl" id="tecLbl">Con quién <span>· su próxima hora</span></label>
       <div class="cats" id="tecChips" role="group" aria-labelledby="tecLbl"></div>
       <p class="tec-nota" id="tecNota" hidden>La misma técnica te hace todo, un servicio detrás del otro.</p>
     </div>
@@ -770,6 +891,7 @@
   <!-- ============ 8. confirmar (aquí van los datos de quien no ha entrado) ============ -->
   <section class="scr" id="scr-conf" hidden>
     <button class="back" id="confBack" data-go="scr-hora">← Cambiar la hora</button>
+    <p class="pasos" id="confPaso" aria-hidden="true"><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><span>Paso 3 de 3</span></p>
     <h2 id="confTitulo" tabindex="-1">Confirma tu <em>cita</em></h2>
     <div class="resumen" id="confResumen"></div>
     <p class="quien" id="confQuien" hidden><button class="linkish" id="btnNoSoyYo">¿No eres tú? Cambia los datos</button></p>
@@ -1071,6 +1193,7 @@ function ir(p, sinPila){
   }
   document.querySelectorAll(".scr").forEach(s => s.hidden = (s.id !== p));
   S.pantalla = p;
+  try{ document.body.setAttribute("data-pantalla", p); }catch(e){}   // cabecera corta en horas y confirmar (16-dic)
   ubicarSms(p);
   window.scrollTo(0,0);
   pintarBarra();
@@ -1199,12 +1322,33 @@ function calentar(){ if(API.indexOf("__") !== 0) fetch(API + "?action=ping").cat
 
 /* ===================== huecos (endpoint público de GHL, sin token) ===================== */
 /* Una sola consulta trae las 3 semanas completas, y con un máximo de 4 a la vez
-   no disparamos el límite de GHL (el 429 que ya nos mordió en el tablero). */
-let q429 = 0, qVivas = 0; const qCola = [], Q_MAX = 4;
-function qFetch(url){ return new Promise((res,rej) => { qCola.push({url,res,rej}); qBomba(); }); }
-async function qBomba(){
-  if(qVivas >= Q_MAX || !qCola.length) return;
-  const job = qCola.shift(); qVivas++;
+   no disparamos el límite de GHL (el 429 que ya nos mordió en el tablero).
+   16-dic-2026 · prueba: dos filas. La normal (lo que la clienta está esperando ver) sigue igual que
+   antes, hasta 4. La baja (la próxima hora de cada técnica, que se busca por detrás) corre solo
+   cuando la normal está vacía, de 2 en 2 como mucho y sin pasar de 3 abiertas en total: lo nuevo
+   nunca sube el número de consultas a la vez ni le quita turno a lo que se ve en pantalla.
+   Medido el 16-dic: bajar la normal a 3 atrasaba ~0.7 s las horas de las parejas (18 consultas).
+   Si la clienta toca una técnica cuya consulta sigue en la fila baja, esa consulta sube a la normal. */
+let q429 = 0, qVivas = 0, qVivasBaja = 0; const qCola = [], qBaja = [], Q_MAX = 4, Q_MAX_BAJA = 2, Q_TOPE_BAJA = 3;
+function qFetch(url, baja, clave){ return new Promise((res,rej) => { (baja ? qBaja : qCola).push({url,res,rej,clave,baja:!!baja}); qBomba(); }); }
+function qPromover(clave){
+  const i = qBaja.findIndex(j => j.clave === clave); if(i < 0) return;
+  const job = qBaja.splice(i, 1)[0]; job.baja = false; qCola.unshift(job); qBomba();
+}
+/* Cambió el servicio (o la disponibilidad): lo que quedaba por buscar por detrás ya no sirve. */
+function qVaciarBaja(){ while(qBaja.length) qBaja.shift().rej(new Error("cancelada")); }
+function qBomba(){
+  for(;;){
+    let job = null;
+    if(qCola.length){ if(qVivas < Q_MAX) job = qCola.shift(); }
+    else if(qBaja.length && qVivasBaja < Q_MAX_BAJA && qVivas < Q_TOPE_BAJA) job = qBaja.shift();
+    if(!job) return;
+    qCorrer(job);
+  }
+}
+async function qCorrer(job){
+  const baja = job.baja;
+  qVivas++; if(baja) qVivasBaja++;
   try{
     let r, intentos = 0;
     for(;;){
@@ -1216,7 +1360,7 @@ async function qBomba(){
     }
     job.res(r);
   }catch(e){ job.rej(e); }
-  finally{ qVivas--; qBomba(); }
+  finally{ qVivas--; if(baja) qVivasBaja--; qBomba(); }
 }
 /* ⚡ Pintado instantáneo (lo mismo que el tablero del equipo).
    MEDIDO el 6-ago: una consulta de 21 días tarda 0.8-1.5 s, y con técnica elegida son 8
@@ -1250,12 +1394,12 @@ function cargarMemoria(){
 cargarMemoria();
 
 const refrescando = new Set();
-function refrescarPorDetras(calId, userId){
+function refrescarPorDetras(calId, userId, baja){
   const clave = calId + "|" + (userId||"");
   if(refrescando.has(clave)) return;
   refrescando.add(clave);
   const gen = memGen;
-  traerHuecos(calId, userId)
+  traerHuecos(calId, userId, baja)
     .then(dias => { if(gen !== memGen) return; memoria[clave] = {at:Date.now(), dias}; guardarMemoria(); revalidarPantalla(); })
     .catch(() => {})
     .finally(() => refrescando.delete(clave));
@@ -1282,17 +1426,17 @@ function revalidarPantalla(){
   }, 250);
 }
 
-async function huecos(calId, userId){
+async function huecos(calId, userId, baja){
   const clave = calId + "|" + (userId||"");
   const hit = memoria[clave];
   if(hit && hit.dias){
     const edad = Date.now() - hit.at;
     if(edad < FRESCO) return hit.dias;
-    if(edad < SIRVE){ refrescarPorDetras(calId, userId); return hit.dias; }
+    if(edad < SIRVE){ refrescarPorDetras(calId, userId, baja); return hit.dias; }
   }
-  if(enVuelo.has(clave)) return enVuelo.get(clave);
+  if(enVuelo.has(clave)){ if(!baja) qPromover(clave); return enVuelo.get(clave); }
   const gen = memGen;
-  const p = traerHuecos(calId, userId).then(dias => {
+  const p = traerHuecos(calId, userId, baja).then(dias => {
     if(gen === memGen){ memoria[clave] = {at:Date.now(), dias}; guardarMemoria(); }
     return dias;
   });
@@ -1302,14 +1446,14 @@ async function huecos(calId, userId){
   return p;
 }
 
-async function traerHuecos(calId, userId){
+async function traerHuecos(calId, userId, baja){
   const hoy = hoyPR();
   const a = Date.parse(hoy + "T00:00:00" + OFFSET);
   const b = Date.parse(masDias(hoy, DIAS-1) + "T23:59:59" + OFFSET);
   let url = `https://backend.leadconnectorhq.com/calendars/${calId}/free-slots`
           + `?startDate=${a}&endDate=${b}&timezone=${encodeURIComponent(TZ)}&sendSeatsPerSlot=false`;
   if(userId) url += `&userId=${userId}`;
-  const r = await qFetch(url);
+  const r = await qFetch(url, baja, calId + "|" + (userId||""));
   if(!r.ok) throw new Error("HTTP " + r.status);
   const j = await r.json();
   const dias = {};
@@ -1326,6 +1470,7 @@ async function traerHuecos(calId, userId){
 function olvidar(){
   for(const k in memoria) delete memoria[k];
   enVuelo.clear(); memGen++;
+  qVaciarBaja(); PX.clave = ""; PX.por = {}; PX.orden = null;
   horasViejas = true;
   try{ localStorage.removeItem(MEM_KEY); }catch(e){}
 }
@@ -1365,10 +1510,12 @@ function ratosLibres(t, f, svcs, offs, sets){
    · varios servicios -> cada uno tiene que empezar en el primer comienzo de su calendario
      después del anterior, CON LA MISMA técnica, así que hay que preguntar por técnica
      (igual que en el tablero). */
-async function calcular(){
+/* 16-dic-2026 · prueba: calcular(u, true) hace lo mismo para UNA técnica u, por la fila baja. Así
+   sale la próxima hora de cada técnica con las mismas reglas que verá al tocarla. */
+async function calcular(soloTec, baja){
   const svcs = S.svcs;
   if(!svcs.length) return {dias:{}, tecs:{}};
-  const team = S.tec ? [S.tec] : equipo();
+  const team = soloTec ? [soloTec] : (S.tec ? [S.tec] : equipo());
   if(!team.length) return {dias:{}, tecs:{}, sinEquipo:true};
 
   const hoy = hoyPR(), ahora = ahoraMin();
@@ -1393,7 +1540,7 @@ async function calcular(){
     });
   };
 
-  if(svcs.length === 1 && !S.tec){
+  if(svcs.length === 1 && !S.tec && !soloTec){
     const d = await huecos(svcs[0].id, null);
     const dias = {};
     for(const f in d){ const m = limpiar(f, cabe(d[f])); if(m.length) dias[f] = m; }
@@ -1403,7 +1550,7 @@ async function calcular(){
 
   const porTec = {};
   for(let k = 0; k < svcs.length; k++){
-    const filas = await Promise.all(team.map(async u => [u, await huecos(svcs[k].id, u)]));
+    const filas = await Promise.all(team.map(async u => [u, await huecos(svcs[k].id, u, baja)]));
     filas.forEach(([u, d]) => { (porTec[u] = porTec[u] || [])[k] = d; });
   }
   const dias = {}, tecs = {};      // tecs["fecha|min"] = [userIds]
@@ -1447,8 +1594,9 @@ function elegirTec(f, tecs){
    palabras en minúscula sin dígitos, acentos, espacios ni @.
    conversion (Ads), reserva_confirmada (GA4) y Schedule (píxel) NO salen de aquí: siguen
    saliendo solo de mostrarOk, una vez por cita. */
+/* 16-dic-2026: "pos" (qué botón de "Lo más pronto") se mandaba y este filtro lo borraba. */
 const MEDIR_CLAVES = new Set(["via","n_servicios","categoria","tipo","resultado","dias_con_horas",
-  "tecnica","modo","dias_hasta","franja","con_sesion","sin_correo","motivo","donde","origen"]);
+  "tecnica","modo","dias_hasta","franja","con_sesion","sin_correo","motivo","donde","origen","pos"]);
 function limpiarMedicion(p){
   const out = {};
   for(const k in (p || {})){
@@ -2034,25 +2182,110 @@ $("btnYaVine").addEventListener("click", () => {
 });
 
 /* ===================== técnica (dentro de las horas) ===================== */
+/* 16-dic-2026 · prueba: cada técnica dice su próxima hora libre ("Hoy, 3:30 PM", "Mar 22, 10:30 AM")
+   y, cuando se saben todas, van de la más pronta a la más tarde (la del enlace y "Tuya" siguen
+   primero). Medido el 16-dic: el 54% de quien ve horas tocaba técnica por técnica, 4.5 veces,
+   buscando quién tenía espacio. Las horas de cada técnica se buscan POR DETRÁS (fila baja), después
+   de pintar las horas: no atrasan lo que la clienta está mirando. Con 2 o más servicios y
+   "Cualquiera" ya están cargadas (cero consultas nuevas); con 1 servicio es una por técnica, y
+   quedan guardadas: tocar esa técnica después sale al instante. */
+const PX = {clave:"", por:{}, orden:null, tocado:false};   // por[userId]: {f,m} | null (sin espacio) | undefined (no se sabe)
+function claveSvcs(){ return S.svcs.map(s => s.id).join(","); }
+function usualDe(team){ return (S.usualTec && team.includes(S.usualTec)) ? S.usualTec : null; }
+function primeraDe(r){
+  const f = Object.keys(r.dias || {}).sort().find(d => (r.dias[d] || []).length);
+  if(!f) return null;
+  return {f, m: visibles(r.dias[f])[0]};
+}
+function textoProx(p){
+  if(p === null) return "Sin espacio";
+  if(!p) return "";
+  return (p.f === hoyPR() ? "Hoy" : fechaCorta(p.f)) + ", " + horaNB(p.m);
+}
+function cualquieraProx(){
+  const team = equipo();
+  if(!team.length || team.some(u => !(u in PX.por))) return undefined;
+  let mejor = null;
+  for(const u of team){ const p = PX.por[u]; if(p && (!mejor || p.f < mejor.f || (p.f === mejor.f && p.m < mejor.m))) mejor = p; }
+  return mejor || (team.every(u => PX.por[u] === null) ? null : undefined);
+}
+function chipTec(u, nombre, extra, p){
+  const t = textoProx(p);
+  return `<button class="cat tec${p === null ? " sin" : ""}" data-tec="${u}" aria-pressed="${u ? S.tec===u : !S.tec}">` +
+    `<span class="tec-n">${nombre}${extra}</span><span class="tec-p">${t ? esc(t) : "&nbsp;"}</span></button>`;
+}
 function pintarTecChips(){
   const mover = S.modo === "mover";
   $("tecWrap").hidden = mover;
   if(mover) return;
   const team = equipo();
-  const usual = (S.usualTec && team.includes(S.usualTec)) ? S.usualTec : null;
-  const orden = team.slice().sort((a,b) =>
+  if(PX.clave !== claveSvcs()){ qVaciarBaja(); PX.clave = claveSvcs(); PX.por = {}; PX.orden = null; PX.tocado = false; }
+  const usual = usualDe(team);
+  let orden = team.slice().sort((a,b) =>
     (b === PREF_TEC) - (a === PREF_TEC) || (b === usual) - (a === usual) || (DATA.staff[a]||"").localeCompare(DATA.staff[b]||"", "es"));
+  if(PX.orden) orden = PX.orden.filter(u => team.includes(u)).concat(orden.filter(u => !PX.orden.includes(u)));
   $("tecChips").innerHTML =
-    `<button class="cat" data-tec="" aria-pressed="${!S.tec}">Cualquiera</button>` +
-    orden.map(u => `<button class="cat" data-tec="${u}" aria-pressed="${S.tec===u}">${esc(DATA.staff[u]||"Técnica")}${u===usual ? '<span class="tag">Tuya</span>' : ""}</button>`).join("");
+    chipTec("", "Cualquiera", "", cualquieraProx()) +
+    orden.map(u => chipTec(u, esc(DATA.staff[u]||"Técnica"), u===usual ? '<span class="tag">Tuya</span>' : "", PX.por[u])).join("");
   $("tecNota").hidden = S.svcs.length < 2;
 }
+/* Pone la etiqueta de una técnica (y la de "Cualquiera") sin repintar la fila. */
+function pintarProx(u){
+  const fila = $("tecChips"); if(!fila || typeof fila.querySelector !== "function") return;
+  const poner = (sel, p) => {
+    const b = fila.querySelector(sel); if(!b) return;
+    const s = b.querySelector(".tec-p");
+    if(s){
+      const t = textoProx(p); s.innerHTML = t ? esc(t) : "&nbsp;";
+      // Fundido corto al llegar la hora (16-dic, tarde). Quitar y poner la clase reinicia la animación.
+      if(t && s.classList){ s.classList.remove("llega"); void s.offsetWidth; s.classList.add("llega"); }
+    }
+    if(b.classList) b.classList.toggle("sin", p === null);
+  };
+  poner(`[data-tec="${u}"]`, PX.por[u]);
+  poner(`[data-tec=""]`, cualquieraProx());
+}
+/* De la más pronta a la más tarde; "Sin espacio" al final. Se ordena UNA vez por servicio y solo si
+   la clienta no ha tocado ni movido la fila: nada se le mueve bajo el dedo. */
+function ordenarTec(){
+  if(PX.tocado || PX.orden) return;
+  const team = equipo(), usual = usualDe(team);
+  const fijo = u => (u === PREF_TEC ? 2 : 0) + (u === usual ? 1 : 0);
+  // Fecha y minuto como texto ("2026-12-17" + "0600"); sin dato = "~1", sin espacio = "~2". Se comparan
+  // tal cual (no con localeCompare, que pone "~" antes de los números).
+  const llave = u => { const p = PX.por[u]; return p ? p.f + String(p.m).padStart(4, "0") : (p === null ? "~2" : "~1"); };
+  const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+  PX.orden = team.slice().sort((a,b) => fijo(b) - fijo(a) || cmp(llave(a), llave(b)) ||
+    (DATA.staff[a]||"").localeCompare(DATA.staff[b]||"", "es"));
+  if(S.pantalla === "scr-hora") pintarTecChips();
+}
+function buscarProximas(){
+  if(S.modo === "mover" || !S.svcs.length || S.pantalla !== "scr-hora") return;
+  const clave = claveSvcs(), team = equipo();
+  if(!team.length || PX.clave !== clave) return;
+  let faltan = team.length;
+  for(const u of team){
+    calcular(u, true)
+      .then(r => { if(PX.clave === clave) PX.por[u] = primeraDe(r); },
+            () => { /* 429 o sin red: sin etiqueta, nunca "Sin espacio" por un error */ })
+      .finally(() => {
+        if(PX.clave !== clave) return;
+        if(!(u in PX.por)) PX.por[u] = undefined;
+        pintarProx(u);
+        if(--faltan === 0) ordenarTec();
+      });
+  }
+}
+["pointerdown", "scroll"].forEach(ev => $("tecChips").addEventListener(ev, () => { PX.tocado = true; }, {passive:true}));
 $("tecChips").addEventListener("click", e => {
   const b = e.target.closest("[data-tec]"); if(!b) return;
   const t = b.dataset.tec || null;
+  PX.tocado = true;
   if(t === S.tec) return;
   S.tec = t;
-  medir("tecnica_elegida", {tipo: !t ? "cualquiera" : (t === S.usualTec ? "la_de_siempre" : "especifica")});
+  const p = t ? PX.por[t] : null, m = {tipo: !t ? "cualquiera" : (t === S.usualTec ? "la_de_siempre" : "especifica")};
+  if(p) m.dias_hasta = Math.round((Date.parse(p.f + "T12:00:00Z") - Date.parse(hoyPR() + "T12:00:00Z")) / 86400000);
+  medir("tecnica_elegida", m);
   pintarHoras();
 });
 
@@ -2071,6 +2304,7 @@ function pintarHoras(){
   S.hora = null; S.tecHora = null; S.dias = null;
   horasViejas = false;
   $("horaTitulo").innerHTML = mover ? 'Nueva <em>hora</em>' : 'Elige tu <em>hora</em>';
+  $("horaPaso").hidden = mover;                      // al mover una cita no hay «paso 2 de 3»
   $("horaBack").textContent = mover ? "← Volver" : "← Cambiar servicios";
   const nom = mover ? nombreSvc(S.mover.c, S.mover.t) : titulo();
   $("horaSub").textContent = nom + " · " + fmtDur(durReservada());
@@ -2101,10 +2335,12 @@ function pintarHoras(){
         : `<div class="aviso">No quedan espacios en los próximos ${DIAS} días para esto.</div>` +
           `<div class="salida">${enlacesContacto(mover ? "Hola, quiero cambiar mi cita." : "", "Escríbenos por WhatsApp y te buscamos un espacio")}</div>`;
       medir("horas_resultado", {...base, resultado:"sin_horas", dias_con_horas:0});
+      if(!mover) buscarProximas();     // que las otras técnicas digan cuándo tienen
       return;
     }
     elegirDia(diaPrevio && conHoras.includes(diaPrevio) ? diaPrevio : conHoras[0]);
     pintarPronto(conHoras, vigente);
+    if(!mover) buscarProximas();
     if(S.pendiente != null){
       const h = $("horasWrap").querySelector(`[data-min="${S.pendiente}"]`); S.pendiente = null;
       if(h) h.click();
@@ -2160,9 +2396,9 @@ function elegirDia(f){
   $("horasWrap").innerHTML = h || `<div class="vacio">Ese día ya está lleno. Prueba con otro.</div>`;
   pintarBarra();
 }
-function minsVisibles(f){
+function minsVisibles(f){ return visibles((S.dias && S.dias.dias[f]) || []); }
+function visibles(todas){
   const PASO = 15;
-  const todas = (S.dias && S.dias.dias[f]) || [];
   const limpias = todas.filter(m => m % PASO === 0);
   return limpias.length >= 3 ? limpias : todas;
 }
@@ -2294,6 +2530,7 @@ function pintarConfirmar(){
   const mover = S.modo === "mover";
   const con = !!(S.tok && S.me);
   $("confTitulo").innerHTML = mover ? 'Confirma el <em>cambio</em>' : 'Confirma tu <em>cita</em>';
+  $("confPaso").hidden = mover || incierta;
   $("btnConf").textContent = mover ? "Mover mi cita" : "Confirmar mi cita";
   $("confDatos").hidden = mover || con;
   $("confQuien").hidden = mover || !con || incierta;
@@ -2582,7 +2819,8 @@ function conversionReserva(valor, eventId){
   });
   unaVez("ga4", () => {
     if(typeof window.gtag !== "function") return false;
-    window.gtag("event", "reserva_confirmada", {valor: valor || 0, transaction_id:eventId});
+    // 16-dic-2026: value y currency además de valor, para que GA4 le ponga valor al evento clave.
+    window.gtag("event", "reserva_confirmada", {valor: valor || 0, value: valor || 0, currency: "USD", transaction_id:eventId});
     return true;
   });
   unaVez("meta", () => {
