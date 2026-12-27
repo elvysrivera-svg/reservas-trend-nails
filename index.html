@@ -132,38 +132,21 @@
 })();
 </script>
 
+<!-- Medición: UN SOLO código, Google Tag Manager (GTM-KQ2G4CSS). Desde el 26-dic-2026.
+     GA4 (G-3ZTN6V2MPL), Google Ads (AW-471249006) y el píxel del salón (1417066802745942) salen de
+     las etiquetas del contenedor. No pegar aquí otro gtag ni otro fbq: contaría todo doble.
+     La página solo avisa lo que pasó con dataLayer.push({event:"tn_..."}); Tag Manager decide a quién decírselo.
+     tnMedicion="gtm" es el interruptor que esas etiquetas miran antes de disparar. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   if(window.tnTrackingSafe){
+    window.tnMedicion = 'gtm';
     gtag('js', new Date());
-    gtag('config', 'G-3ZTN6V2MPL');
-    gtag('config', 'AW-471249006');
     var googleTag = document.createElement('script');
     googleTag.async = true;
-    googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=G-3ZTN6V2MPL';
+    googleTag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KQ2G4CSS';
     document.head.appendChild(googleTag);
-  }
-</script>
-<!-- Meta Pixel Code: identidad retirada antes de cargarlo.
-     23-sep-2026: el id que habia aqui (841198801211106) NO es de Trend Nails. Segun la
-     Graph API pertenece al negocio "Bm Ok 3950300" y se llama "Jepun": la web llevaba meses
-     mandandole PageView y Schedule a un tercero, y por eso la cuenta de anuncios del salon
-     no tenia con que medir una conversion. Ahora dispara el pixel propio del salon,
-     "Website Trend Nails Salon" (1417066802745942), del negocio Trendnailssalon, ya
-     compartido con act_1562474052348395. -->
-<script>
-  if(window.tnTrackingSafe){
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1417066802745942');
-    fbq('track', 'PageView');
   }
 </script>
 
@@ -1609,15 +1592,18 @@ function limpiarMedicion(p){
   }
   return out;
 }
-function medir(evento, p){
-  if(!window.tnTrackingSafe || typeof window.gtag !== "function") return;
-  try{ window.gtag("event", evento, limpiarMedicion(p)); }catch(e){}
+/* Avisa a Tag Manager. tn:null primero borra los datos del aviso anterior, para que no se cuelen en este. */
+function avisarGtm(evento, datos){
+  window.dataLayer.push({tn:null});
+  window.dataLayer.push({event:"tn_" + evento, tn:datos});
 }
-const pixelYa = new Set();
-function medirPixel(evento, p){
-  if(!window.tnTrackingSafe || typeof window.fbq !== "function" || pixelYa.has(evento)) return;
-  pixelYa.add(evento);
-  try{ window.fbq("track", evento, p || {}); }catch(e){}
+function medir(evento, p, valor){
+  if(!window.tnTrackingSafe) return;
+  try{
+    const datos = limpiarMedicion(p);
+    if(typeof valor === "number" && Number.isFinite(valor)){ datos.value = valor; datos.currency = "USD"; }
+    avisarGtm(evento, datos);
+  }catch(e){}
 }
 function paramVisita(k){ try{ return new URLSearchParams(location.search).get(k) || ""; }catch(e){ return ""; } }
 /* De dónde llegó ESTA visita (la URL de ahora, no lo guardado de hace semanas). Igual que fuenteReserva
@@ -2066,7 +2052,6 @@ function abrirServicios(sinPila){
   if(!vistoSvc){
     vistoSvc = true;
     medir("vista_servicios", {origen: S.tok ? "con_sesion" : ORIGEN_VISITA, categoria: catActiva});
-    medirPixel("ViewContent", {content_category: catActiva});
   }
 }
 /* Añade uno o dos servicios (una pareja se añade en su orden). */
@@ -2578,8 +2563,7 @@ function abrirConfirmar(){
   pintarConfirmar();
   ir("scr-conf");
   const mover = S.modo === "mover";
-  medir("confirmar_visto", {con_sesion: S.tok ? 1 : 0, n_servicios:S.svcs.length, modo:S.modo});
-  if(!mover) medirPixel("InitiateCheckout", {num_items:S.svcs.length, value:totPrecio().suma, currency:"USD"});
+  medir("confirmar_visto", {con_sesion: S.tok ? 1 : 0, n_servicios:S.svcs.length, modo:S.modo}, mover ? undefined : totPrecio().suma);
 }
 /* Lo que ya escribió en "Ya he venido" o en "Es mi primera vez aquí" no se vuelve a pedir. */
 function copiarDatos(){
@@ -2799,37 +2783,15 @@ $("btnVerCitas").addEventListener("click", () => {
 const conversionesEnMemoria = new Set();
 function conversionReserva(valor, eventId){
   if(!window.tnTrackingSafe || typeof eventId !== "string" || !eventId.trim()) return;
-  function unaVez(canal, enviar){
-    const key = "tn-conversion:" + canal + ":" + eventId;
-    if(conversionesEnMemoria.has(key)) return;
-    try{ if(sessionStorage.getItem(key)) return; }catch(e){}
-    try{
-      if(!enviar()) return;
-      conversionesEnMemoria.add(key);
-      try{ sessionStorage.setItem(key, "1"); }catch(e){}
-    }catch(e){ /* Un canal no interrumpe a los demás ni afecta la reserva. */ }
-  }
-  unaVez("ads", () => {
-    if(typeof window.gtag !== "function") return false;
-      window.gtag("event", "conversion", {
-        send_to: "AW-471249006/-JZWCMrls-scEO7g2uAB",
-        transaction_id: eventId,
-        value: valor > 0 ? valor : 1.0,
-        currency: "USD"
-      });
-    return true;
-  });
-  unaVez("ga4", () => {
-    if(typeof window.gtag !== "function") return false;
-    // 16-dic-2026: value y currency además de valor, para que GA4 le ponga valor al evento clave.
-    window.gtag("event", "reserva_confirmada", {valor: valor || 0, value: valor || 0, currency: "USD", transaction_id:eventId});
-    return true;
-  });
-  unaVez("meta", () => {
-    if(typeof window.fbq !== "function") return false;
-    window.fbq("track", "Schedule", {value: valor || 0, currency:"USD"}, {eventID:eventId});
-    return true;
-  });
+  const key = "tn-conversion:gtm:" + eventId;
+  if(conversionesEnMemoria.has(key)) return;
+  try{ if(sessionStorage.getItem(key)) return; }catch(e){}
+  try{
+    // Un solo aviso. En Tag Manager lo escuchan tres etiquetas: Google Ads, GA4 y Meta (Schedule).
+    avisarGtm("reserva_confirmada", {valor: valor || 0, value: valor || 0, currency: "USD", transaction_id: eventId});
+    conversionesEnMemoria.add(key);
+    try{ sessionStorage.setItem(key, "1"); }catch(e){}
+  }catch(e){ /* La medición nunca afecta la reserva. */ }
 }
 
 function mostrarOk(mover, ini, fin, dur, eventId){
