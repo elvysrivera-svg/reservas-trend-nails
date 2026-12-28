@@ -201,6 +201,21 @@
     border:1px solid var(--lacquer-line); border-radius:999px; background:var(--lacquer-soft);
   }
 
+  /* 28-dic-2026 · prueba: la primera pantalla. A 360 x 640 solo se veía UN servicio sin bajar y 263
+     de 682 se iban sin tocar nada. Se encoge lo de arriba en la lista de servicios, nada más. */
+  @media (max-width:899px){
+  body[data-pantalla="scr-svc"] header.brand{padding-top:10px}
+  body[data-pantalla="scr-svc"] .marca-logo{width:56px; height:56px}
+  body[data-pantalla="scr-svc"] .domingos{margin-top:6px; padding:4px 10px; font-size:11.5px; letter-spacing:0}
+  #scr-svc > h2{font-size:30px; margin-top:6px}
+  #scr-svc > h2::after{margin-top:8px}
+  #scr-svc > .sub{font-size:17px; margin:8px auto 10px}
+  #scr-svc .linkish.ya{margin:0 0 8px; padding:4px 8px; font-size:16px}
+  #scr-svc .fld{margin-bottom:10px}
+  #scr-svc #svcQ{min-height:44px; padding-top:10px; padding-bottom:10px}
+  #scr-svc .svc{padding:12px 4px}
+  }
+
   /* ---------- tipografía ---------- */
   h2{
     font-family:var(--serif); font-style:italic; font-weight:500; font-size:38px; line-height:1.06;
@@ -836,7 +851,7 @@
   <section class="scr" id="scr-svc" hidden>
     <button class="back" id="svcBack" data-go="scr-inicio" hidden>← Volver</button>
     <h2 id="svcTitulo" tabindex="-1">Reserva tu <em>cita</em></h2>
-    <p class="sub" id="svcSub">Escoge tu servicio y mira las horas libres. Tus datos te los pedimos al final.</p>
+    <p class="sub" id="svcSub">Toca tu servicio y mira las horas libres.</p>
     <button class="linkish ya" id="btnYaVine">¿Ya has venido? Entra y ve tus citas</button>
     <div class="aviso" id="svcNota" hidden></div>
     <div class="aviso err" id="svcAviso" role="alert" hidden></div>
@@ -1946,6 +1961,17 @@ const UTM_VISITA = (() => {
   if(t && t.cat !== "top") return t;
   return c || t;
 })();
+/* 28-dic-2026 · prueba: ?servicio=<id> (o dos, con coma) abre con ese servicio puesto y cae en las
+   horas, para que cada precio de la web y cada anuncio lleve directo. Un id que no existe, o una
+   mezcla que ninguna técnica hace junta (o que no hace la técnica del enlace), se ignora. */
+const SERVICIO_VISITA = (() => {
+  const ids = [...new Set(paramVisita("servicio").split(",").map(x => x.trim()).filter(id => SVC[id]))].slice(0, 3);
+  if(!ids.length) return [];
+  const t = ids.reduce((acc, id) => acc.filter(u => SVC[id].tm.includes(u)), SVC[ids[0]].tm.slice());
+  if(!t.length || (PREF_TEC && !t.includes(PREF_TEC))) return [];
+  return ids;
+})();
+let servicioPuesto = false;
 function pintarCats(){
   $("svcCats").innerHTML = CATS.map(([k,n]) =>
     `<button class="cat" data-cat="${k}" aria-pressed="${catActiva===k}">${esc(n)}</button>`).join("");
@@ -2005,7 +2031,7 @@ function pintarCabeceraSvc(){
   $("svcTitulo").innerHTML = con ? '¿Qué te vas a <em>hacer</em>?' : 'Reserva tu <em>cita</em>';
   $("svcSub").textContent = con
     ? "Puedes elegir más de uno y te lo dejamos todo en la misma cita."
-    : "Escoge tu servicio y mira las horas libres. Tus datos te los pedimos al final.";
+    : "Toca tu servicio y mira las horas libres.";
   const nota = (!catTocada && UTM_VISITA && UTM_VISITA.nota) ? UTM_VISITA.nota : "";
   $("svcNota").textContent = nota; $("svcNota").hidden = !nota;
 }
@@ -2042,6 +2068,10 @@ function abrirServicios(sinPila){
   if(!catTocada || !catActiva) catActiva = (UTM_VISITA && UTM_VISITA.cat) || "top";
   error("svcAviso", "");
   /* El enlace del anuncio de Head Spa (utm_content con "headspa") llega con el servicio ya puesto. */
+  if(!servicioPuesto && !catTocada && !S.svcs.length && SERVICIO_VISITA.length){
+    servicioPuesto = true; headSpaPuesto = 1;
+    SERVICIO_VISITA.forEach(id => S.svcs.push(SVC[id]));
+  }
   if(!headSpaPuesto && !catTocada && catActiva === "headspa" && !S.svcs.length && SVC[HEAD_SPA]){
     headSpaPuesto = true; S.svcs.push(SVC[HEAD_SPA]);
   }
@@ -2052,6 +2082,12 @@ function abrirServicios(sinPila){
   if(!vistoSvc){
     vistoSvc = true;
     medir("vista_servicios", {origen: S.tok ? "con_sesion" : ORIGEN_VISITA, categoria: catActiva});
+  }
+  if(servicioPuesto === true){
+    servicioPuesto = 1;
+    medir("servicio_agregado", {via:"enlace", n_servicios:S.svcs.length, categoria:catActiva});
+    const team = equipo();
+    if(team.length){ S.tec = tecInicial(team); abrirHoras(); }
   }
 }
 /* Añade uno o dos servicios (una pareja se añade en su orden). */
@@ -3009,7 +3045,7 @@ function abrirMover(id){
     if(g){ localStorage.removeItem("tn-sesion"); localStorage.setItem("tn-ya-vino", "1"); conocida = true; }
     if(localStorage.getItem("tn-ya-vino")) conocida = true;
   }catch(e){}
-  if(window.tnIncomingPrefill || conocida){
+  if(window.tnIncomingPrefill || (conocida && !SERVICIO_VISITA.length)){
     ir("scr-hola", true);
     setTimeout(() => { if(S.pantalla === "scr-hola" && window.innerWidth > 700) $("inPh").focus(); }, 200);
     return;
