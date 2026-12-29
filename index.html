@@ -10,9 +10,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icono-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- 29-dic-2026 · prueba: las letras de la portada nueva, servidas desde aquí (licencia OFL en fuentes/). -->
+<link rel="preload" href="fuentes/italiana.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fuentes/instrument.woff" as="font" type="font/woff" crossorigin>
 
 <!-- ===== Medición de adquisición (31-ago-2026) =====================================
      Los mismos IDs que la web. Hasta hoy esta página no tenía NINGÚN tag: Google medía
@@ -740,6 +740,134 @@
     .day[aria-pressed=true], .barra:not([hidden]), #barraBtn::after, #btnConf::after{animation:none !important}
     .btn:active, .hour:active, .cat:active, .day:active, .svc:active, .sug:active{transform:none !important}
   }
+
+  /* ===== 29-dic-2026 · prueba: la letra y el movimiento de la portada nueva =====
+     Pedido de Elvys: «que siga el mismo patrón que tenemos en la página web» y «más dinámica».
+     Titulares en Italiana, en MAYÚSCULAS derechas. Cifras y nombres con peso en Gloock. Lo demás en
+     Instrument Sans 400 y 700. Nada por debajo de 11 px. Cero líneas finas de adorno: el espacio separa.
+     Movimiento atado al dedo, curvas que frenan suave, sin rebotes ni brillos; quieto si el teléfono
+     pide menos movimiento. Solo cambia la piel: ids, clases y eventos quedan iguales. */
+  @font-face{font-family:Italiana; font-weight:400; font-display:swap; src:url(fuentes/italiana.woff) format("woff")}
+  @font-face{font-family:Gloock; font-weight:400; font-display:swap; src:url(fuentes/gloock.woff) format("woff")}
+  @font-face{font-family:"Instrument Sans"; font-weight:400; font-display:swap; src:url(fuentes/instrument.woff) format("woff")}
+  @font-face{font-family:"Instrument Sans"; font-weight:700; font-display:swap; src:url(fuentes/instrument-negra.woff) format("woff")}
+  :root{
+    --serif:Italiana,"Bodoni 72",Didot,Georgia,serif;
+    --peso:Gloock,Georgia,serif;
+    --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --ink-faint:rgba(200,200,200,.74);
+    --vidrio:rgba(242,242,242,.06); --vidrio2:rgba(242,242,242,.1);
+    --sale:cubic-bezier(.16,.84,.24,1);
+    --y:0;
+  }
+  body{font-family:var(--sans)}
+
+  /* Titulares: mayúsculas derechas de revista, sin cursiva y sin la raya de debajo. */
+  h2{font-family:var(--serif); font-style:normal; font-weight:400; text-transform:uppercase;
+     letter-spacing:.03em; line-height:1.02; font-size:34px}
+  h2 em{font-style:normal; color:var(--lacquer)}
+  .scr > h2::after{display:none}
+  #scr-svc > h2, #scr-hora > h2, #scr-conf > h2{font-size:31px}
+  /* El texto corrido, en Instrument Sans: nada de frases en cursiva dorada. */
+  .sub, #scr-svc > .sub, #scr-hora > .sub, #scr-conf > .sub{font-family:var(--sans); font-style:normal; font-weight:400;
+     font-size:15px; line-height:1.5; color:var(--ink-soft)}
+  #scr-svc > .sub{margin:8px auto 10px}
+  .sugiere-t{font-family:var(--sans); font-style:normal; font-weight:700; font-size:15px}
+  .estado, .vacio, .svc-pie{font-family:var(--sans); font-style:normal; font-weight:400; font-size:14px}
+  .estado{color:var(--ink-soft)}
+  /* Enlaces de texto: rótulo pequeño en mayúsculas espaciadas, en dorado. */
+  .linkish, #scr-svc .linkish.ya, .linkish.ya, .quien .linkish{font-family:var(--sans); font-style:normal; font-weight:700;
+     font-size:12px; letter-spacing:.18em; text-transform:uppercase; text-decoration:none}
+  .tag{border-radius:3px}
+  /* Cifras y nombres con peso: Gloock. */
+  .day b{font-family:var(--peso); font-style:normal; font-weight:400; font-size:22px}
+  .barra-t, .card-t{font-family:var(--peso); font-style:normal; font-weight:400}
+  .barra-t{font-size:17px}
+  #confResumen.corto .r1{font-family:var(--peso); font-style:normal; font-size:18px; line-height:1.3}
+  #tecChips .tec-n{font-family:var(--peso); font-weight:400; font-size:15px}
+  .hour{font-variant-numeric:tabular-nums}
+  /* Rótulos: nunca por debajo de 11 px. */
+  .day span, .sug-add, .tag, .resumen dt{font-size:11px}
+
+  /* Sin líneas finas: ni rayas, ni contornos, ni aros. El fondo y el espacio separan. */
+  .eyebrow::after, .hgroup h3::after, footer.pie::before{display:none}
+  .domingos{border:0; border-radius:3px}
+  input[type=text], input[type=tel], input[type=email], input[type=search]{border:0; border-radius:3px; background-color:rgba(242,242,242,.08)}
+  input[type=text]:focus, input[type=tel]:focus, input[type=email]:focus, input[type=search]:focus{box-shadow:none; outline:2px solid var(--lacquer); outline-offset:2px}
+  input::placeholder{color:rgba(200,200,200,.55)}
+  #confDatos input[aria-invalid="true"]{box-shadow:none; outline:2px solid var(--rose); outline-offset:2px}
+  .btn{border:0; border-radius:3px}
+  .btn.ghost{background:var(--ink); color:#000}
+  .btn.ghost:hover{color:#000}
+  .btn.danger{border:0; background:rgba(232,180,180,.12)}
+  .cat{border:0; border-radius:3px; background:var(--vidrio2); color:var(--ink)}
+  .svc-list{border-top:0; gap:4px}
+  .svc{border-bottom:0; border-radius:3px; background:var(--vidrio); padding:12px 12px}
+  #scr-svc .svc{padding:12px 12px}
+  .svc-x{border:0; background:var(--vidrio2)}
+  .chip{border:0; border-radius:3px}
+  .sugiere{border:0; border-radius:3px; background:rgba(197,165,114,.09)}
+  .sug{border:0; border-radius:3px; background:rgba(0,0,0,.55)}
+  .sug-add{border:0; background:var(--lacquer); color:var(--on-gold)}
+  .day{border:0; border-radius:3px; background:var(--vidrio)}
+  .hour, .pronto .hour{border:0; border-radius:3px; background:var(--vidrio2); box-shadow:none}
+  .pronto .hour{background:rgba(197,165,114,.14)}
+  .pronto .hour.otra{border:0}
+  #tecChips .cat.tec{border-radius:3px}
+  .hour[aria-pressed=true], .cat[aria-pressed=true], .day[aria-pressed=true]{box-shadow:none}
+  .aviso{border:0; border-radius:3px}
+  .resumen, #confResumen.corto{border:0; border-radius:3px; box-shadow:none; background:rgba(197,165,114,.1)}
+  .resumen div{border-bottom:0}
+  #confResumen div{background:transparent}
+  .sms{border:0; border-radius:3px}
+  .sms-op + .sms-op, .sms-op:not([hidden]) ~ .sms-ya:not([hidden]){border-top:0}
+  .card{border:0; border-radius:3px}
+  .card-acts{border-top:0}
+  .modal-c{border:0; border-radius:3px}
+  .barra{border-top:0}
+  .tick{border:0; box-shadow:none; background:var(--lacquer); color:var(--on-gold)}
+  .tick::before, .tick::after{display:none}
+  #barraBtn::after, #btnConf::after{display:none}
+
+  /* Paso 1 de 3: los tres pasos se cuentan desde la primera pantalla. */
+  #scr-svc > .pasos{position:static; justify-content:center; margin:4px 0 6px}
+
+  /* La técnica escogida (enlace de su nombre o «Por técnica»): se ve desde el paso 1, con salida. */
+  .tec-fija{display:flex; align-items:center; justify-content:center; gap:10px; margin:-4px auto 2px; min-height:44px}
+  .tec-fija .tf-eti{font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-faint)}
+  .tec-fija .tf-n{font-family:var(--peso); font-weight:400; font-size:21px; color:var(--lacquer); line-height:1}
+  .tec-fija button{min-height:44px; padding:0 4px 0 8px; background:none; border:0; cursor:pointer;
+     font:700 11px/1 var(--sans); letter-spacing:.18em; text-transform:uppercase; color:var(--ink)}
+  /* «Por técnica»: cada una con su próxima hora libre. */
+  .svc.tecf .svc-n{font-family:var(--peso); font-weight:400; font-size:19px; line-height:1.15}
+  .svc.tecf .svc-m{color:var(--lacquer)}
+  .svc.tecf .svc-m.sin{color:var(--ink-faint)}
+  .svc.tecf .svc-x{width:auto; padding:0 12px; border-radius:3px; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase}
+  .svc.tecf[aria-pressed=true] .svc-x{background:var(--lacquer); color:var(--on-gold)}
+  .tec-pie{margin:12px 4px 0; font-size:12px; line-height:1.5; color:var(--ink-faint); text-align:center}
+
+  /* ---------- movimiento ---------- */
+  /* Escoger algo ya no da un salto: se asienta sin pasarse. */
+  @keyframes pop{from{transform:scale(.96)} to{transform:scale(1)}}
+  .hour[aria-pressed=true], .cat[aria-pressed=true], .day[aria-pressed=true]{animation:pop .26s var(--sale)}
+  /* Cambio de pantalla: hacia adelante llega de la derecha; hacia atrás, de la izquierda. */
+  @keyframes alante{from{opacity:.6; transform:translate3d(28px,0,0)}}
+  @keyframes atras{from{opacity:.6; transform:translate3d(-28px,0,0)}}
+  .scr:not([hidden]){animation:alante .32s var(--sale) backwards}
+  body[data-dir="atras"] .scr:not([hidden]){animation-name:atras}
+  /* Cambio de categoría: la lista nueva entra de lado, hacia donde quedó el chip. */
+  @keyframes lado{from{opacity:.5; transform:translate3d(var(--dx,24px),0,0)}}
+  .svc-list.cambia{animation:lado .3s var(--sale)}
+  /* Atado al dedo: al bajar, el logo y el titular se recogen; al subir vuelven igual. */
+  header.brand{transform-origin:50% 0; transform:scale(calc(1 - var(--y)*.28)); opacity:calc(1 - var(--y)*.55)}
+  .scr > h2{transform:translate3d(calc(var(--y)*-10px),0,0)}
+  /* Cada fila llega de lado según entra en la pantalla, y se devuelve si se sube. */
+  .svc, .hgroup{transform:translate3d(calc((1 - var(--p,1))*22px),0,0); opacity:calc(.45 + var(--p,1)*.55)}
+  .svc:active{transform:translate3d(calc((1 - var(--p,1))*22px),0,0) scale(.99)}
+  @media (prefers-reduced-motion:reduce){
+    header.brand, .scr > h2, .svc, .hgroup{transform:none !important; opacity:1 !important}
+    .scr:not([hidden]), .svc-list.cambia, .hour[aria-pressed=true], .cat[aria-pressed=true], .day[aria-pressed=true]{animation:none !important}
+  }
 </style>
 </head>
 <body>
@@ -851,8 +979,11 @@
   <!-- ============ 5. servicios (17-oct-2026: la primera pantalla de quien llega nueva) ============ -->
   <section class="scr" id="scr-svc" hidden>
     <button class="back" id="svcBack" data-go="scr-inicio" hidden>← Volver</button>
+    <p class="pasos" id="svcPaso" aria-hidden="true"><i class="ahora"></i><i></i><i></i><span>Paso 1 de 3</span></p>
     <h2 id="svcTitulo" tabindex="-1">Reserva tu <em>cita</em></h2>
     <p class="sub" id="svcSub">Toca tu servicio y mira las horas libres.</p>
+    <!-- 29-dic-2026 · prueba: si llegó por el nombre de una técnica (o la escogió en «Por técnica»), se ve aquí. -->
+    <div class="tec-fija" id="svcTec" hidden><span class="tf-eti">Con</span><b class="tf-n" id="svcTecN"></b><button type="button" id="svcTecCambia">Cambiar</button></div>
     <button class="linkish ya" id="btnYaVine">¿Ya has venido? Entra y ve tus citas</button>
     <div class="aviso" id="svcNota" hidden></div>
     <div class="aviso err" id="svcAviso" role="alert" hidden></div>
@@ -986,6 +1117,7 @@ const POP = {"xicaGPKmYL6fcxfuF5bw":176,"mHR0N7KD6F0AERAPq6p9":174,"Ez5uHFB94nW8
 const CATS = [
   ["top",        "Lo más pedido"],
   ["manosypies", "Manos y pies"],
+  ["tecnica",    "Por técnica"],
   ["manos",      "Manos",            ["wFzMzHU9ecEmSDdBxwnc","cRY5s0ltQKkVzMp2olCv"]],
   ["retoques",   "Retoques"],
   ["acrilico",   "Uñas acrílicas",   ["BcIF9jkT2zu23pNuUO6U"]],
@@ -1046,7 +1178,7 @@ const WA_SALON = "19392824460", TEL_SALON = "+19392824460", TEL_SALON_VISIBLE = 
    anuncios de cada técnica. Solo se aceptan las técnicas de DATA.staff (sin Elvys); un nombre que no
    está se ignora. Manda sobre "la de siempre" porque la clienta llegó por el anuncio de ella. */
 function slugTec(n){ return String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim(); }
-const PREF_TEC = (function(){
+let PREF_TEC = (function(){
   let q = ""; try{ q = slugTec(new URLSearchParams(location.search).get("tecnica")); }catch(e){}
   if(!q) return null;
   for(const u in DATA.staff){ const n = slugTec(DATA.staff[u]); if(n === q && n !== "elvys") return u; }
@@ -1193,6 +1325,7 @@ function ir(p, sinPila){
     S.pila.push(S.pantalla);
     try{ if(typeof history.pushState === "function"){ history.pushState({tn: prof + 1}, ""); prof++; } }catch(e){}
   }
+  try{ document.body.setAttribute("data-dir", sinPila ? "atras" : "alante"); }catch(e){}
   document.querySelectorAll(".scr").forEach(s => s.hidden = (s.id !== p));
   S.pantalla = p;
   try{ document.body.setAttribute("data-pantalla", p); }catch(e){}   // cabecera corta en horas y confirmar (16-dic)
@@ -1941,6 +2074,33 @@ $("proxLista").addEventListener("click", e => {
   const m = e.target.closest("[data-mover]");    if(m) return abrirMover(m.dataset.mover);
 });
 
+
+/* ===================== 29-dic-2026 · prueba: el movimiento atado al dedo ===================== */
+/* --y va de 0 a 1 en los primeros 160 px de bajar (logo y titular). Cada fila lleva --p de 0 a 1
+   según entra por abajo. Solo transform y opacity; nada si el teléfono pide menos movimiento. */
+(function(){
+  let quieto = false;
+  try{ quieto = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+  if(quieto || typeof requestAnimationFrame !== "function" || !document.documentElement || !document.documentElement.style) return;
+  let pendiente = false;
+  const cuadro = () => {
+    pendiente = false;
+    const y = Math.min(1, Math.max(0, (window.scrollY || 0) / 160));
+    document.documentElement.style.setProperty("--y", y.toFixed(3));
+    const alto = window.innerHeight || 800;
+    document.querySelectorAll(".scr:not([hidden]) .svc, .scr:not([hidden]) .hgroup").forEach(el => {
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (alto - r.top) / Math.max(40, Math.min(r.height, 120))));
+      el.style.setProperty("--p", p.toFixed(3));
+    });
+  };
+  const pedir = () => { if(!pendiente){ pendiente = true; requestAnimationFrame(cuadro); } };
+  window.addEventListener("scroll", pedir, {passive:true});
+  window.addEventListener("resize", pedir, {passive:true});
+  try{ new MutationObserver(pedir).observe(document.querySelector(".wrap") || document.body, {childList:true, subtree:true}); }catch(e){}
+  pedir();
+})();
+
 /* ===================== servicios ===================== */
 let catActiva = null, catTocada = false;
 /* La categoría del anuncio sale SOLO de la URL de esta visita: un clic de hace 60 días no
@@ -2000,6 +2160,7 @@ function itemsSvc(){
   if(q) items = DATA.services.filter(s => sinAcentos(s.n).includes(q)).sort(porPop).map(s => ({ids:[s.id]}));
   else if(catActiva === "top") items = TOP;
   else if(catActiva === "manosypies") items = MANOS_Y_PIES;
+  else if(catActiva === "tecnica") items = [];
   else items = DATA.services.filter(s => enCategoria(s, catActiva)).sort(porPop).map(s => ({ids:[s.id]}));
   const elegidos = new Set(S.svcs.map(s => s.id));
   const hayZona = S.svcs.some(s => G_MANOS.includes(s.g) || G_PIES.includes(s.g));
@@ -2036,6 +2197,62 @@ function pintarCabeceraSvc(){
     : "Toca tu servicio y mira las horas libres.";
   const nota = (!catTocada && UTM_VISITA && UTM_VISITA.nota) ? UTM_VISITA.nota : "";
   $("svcNota").textContent = nota; $("svcNota").hidden = !nota;
+  const tn = PREF_TEC ? nombreTec(PREF_TEC) : "";
+  $("svcTec").hidden = !tn || S.modo === "mover";
+  $("svcTecN").textContent = tn;
+  if(tn && !con) $("svcSub").textContent = "Toca tu servicio y mira sus horas libres.";
+}
+/* 29-dic-2026 · prueba. «Por técnica»: todas las técnicas que pueden con lo ya escogido, con su
+   próxima hora libre. La hora sale del calendario del servicio escogido o, si no hay ninguno, del
+   Builder, que lo hacen las nueve. Son las mismas consultas públicas de huecos, por la fila baja. */
+const REF_TEC = "Ez5uHFB94nW8Y97m5mc1";
+const TX = {};
+function tecnicasTodas(){
+  const set = new Set();
+  DATA.services.forEach(s => s.tm.forEach(u => set.add(u)));
+  return [...set].filter(u => DATA.staff[u] && slugTec(DATA.staff[u]) !== "elvys")
+    .sort((a,b) => DATA.staff[a].localeCompare(DATA.staff[b], "es"));
+}
+function refTec(){ return S.svcs.length ? S.svcs[0].id : REF_TEC; }
+function proxTec(u){
+  const ref = refTec(), k = ref + "|" + u;
+  if(k in TX) return TX[k];
+  TX[k] = undefined;
+  Promise.resolve(huecos(ref, u, true)).then(d => {
+    const hoy = hoyPR(), ahora = ahoraMin(), dias = {};
+    for(const f in (d || {})) dias[f] = f === hoy ? d[f].filter(m => m >= ahora + 30) : d[f];
+    TX[k] = primeraDe({dias});
+  }, () => { TX[k] = false; })
+    .finally(() => { if(catActiva === "tecnica" && S.pantalla === "scr-svc" && !$("svcQ").value.trim()) pintarTecLista(); });
+  return undefined;
+}
+function pintarTecLista(){
+  const team = S.svcs.length ? equipo() : tecnicasTodas();
+  const ps = team.map(u => [u, proxTec(u)]);
+  let pronto = null;
+  for(const [u, p] of ps) if(p && (!pronto || p.f + String(p.m).padStart(4,"0") < pronto[1])) pronto = [u, p.f + String(p.m).padStart(4,"0")];
+  const fila = (u, nombre, meta, sin, tag) => `<button class="svc tecf" data-tecfila="${u}" aria-pressed="${(PREF_TEC || "") === u}">
+      <span class="svc-i">${tag ? `<span class="tag">${esc(tag)}</span>` : ""}
+        <span class="svc-n">${esc(nombre)}</span>
+        <span class="svc-m${sin ? " sin" : ""}">${esc(meta)}</span>
+      </span>
+      <span class="svc-x">${(PREF_TEC || "") === u ? "✓ Escogida" : "Escoger"}</span>
+    </button>`;
+  $("svcList").innerHTML =
+    fila("", "Cualquiera", "La primera que tenga espacio", false, "") +
+    ps.map(([u, p]) => fila(u, DATA.staff[u], p === undefined ? "Buscando su próxima hora…" : p === false ? "Toca para ver sus horas" :
+      (p === null ? "Sin espacio en las próximas 3 semanas" : "Próxima hora: " + textoProx(p)), p === null,
+      pronto && pronto[0] === u ? "La más pronto" : "")).join("") +
+    `<p class="tec-pie">${S.svcs.length ? "Con lo que escogiste. " : "Para un servicio de 1 h 20 min. "}Al escogerla, la lista enseña solo lo que ella hace.</p>`;
+  $("svcVacio").hidden = true; $("svcPie").hidden = true;
+}
+function escogerTec(u){
+  PREF_TEC = u || null;
+  PX.orden = null; PX.tocado = false;
+  catActiva = "top"; catTocada = true;
+  if(S.svcs.length && equipo().length){ S.tec = tecInicial(equipo()); return abrirHoras(); }
+  pintarSvc();
+  try{ $("svcTitulo").scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){}
 }
 function pintarSvc(){
   pintarCats();
@@ -2045,6 +2262,7 @@ function pintarSvc(){
   if(!S.svcs.length || equipo().length) error("svcAviso", "");
   $("svcVacio").hidden = items.length > 0 || !q;
   $("svcPie").hidden = !!q || catActiva !== "top";
+  if(catActiva === "tecnica" && !q){ pintarTecLista(); pintarChips(); pintarSugerencias(); pintarBarra(); return; }
   $("svcList").innerHTML = items.map(it => {
     const svs = it.ids.map(id => SVC[id]);
     const {suma, todos} = precioDe(svs);
@@ -2177,11 +2395,26 @@ $("svcCats").addEventListener("click", e => {
   const b = e.target.closest("[data-cat]"); if(!b) return;
   catTocada = true;
   if(catActiva === b.dataset.cat) return;
+  const antes = CATS.findIndex(c => c[0] === catActiva), ahora = CATS.findIndex(c => c[0] === b.dataset.cat);
   catActiva = b.dataset.cat;
   $("svcQ").value = "";
   pintarSvc();
+  cambiaLista(ahora < antes ? -1 : 1);
 });
+$("svcTecCambia").addEventListener("click", () => {
+  catTocada = true; catActiva = "tecnica"; $("svcQ").value = "";
+  pintarSvc(); centrarCat(); cambiaLista(1);
+  try{ $("svcCats").scrollIntoView({block:"start", behavior:"smooth"}); }catch(e){}
+});
+/* La lista nueva entra de lado (29-dic). Quitar y poner la clase reinicia la animación. */
+function cambiaLista(dir){
+  const l = $("svcList"); if(!l || !l.classList || !l.style) return;
+  l.style.setProperty("--dx", (dir * 24) + "px");
+  l.classList.remove("cambia"); void l.offsetWidth; l.classList.add("cambia");
+}
 $("svcList").addEventListener("click", e => {
+  const tf = e.target.closest("[data-tecfila]");
+  if(tf && tf.dataset && typeof tf.dataset.tecfila === "string") return escogerTec(tf.dataset.tecfila);
   const b = e.target.closest("[data-combo],[data-svc]"); if(!b) return;
   const ids = b.dataset.combo ? b.dataset.combo.split(",") : [b.dataset.svc];
   // Tocar otra vez lo que ya está añadido lo quita (la fila se queda donde estaba).
@@ -2308,6 +2541,7 @@ $("tecChips").addEventListener("click", e => {
   PX.tocado = true;
   if(t === S.tec) return;
   S.tec = t;
+  if(PREF_TEC) PREF_TEC = t;
   const p = t ? PX.por[t] : null, m = {tipo: !t ? "cualquiera" : (t === S.usualTec ? "la_de_siempre" : "especifica")};
   if(p) m.dias_hasta = Math.round((Date.parse(p.f + "T12:00:00Z") - Date.parse(hoyPR() + "T12:00:00Z")) / 86400000);
   medir("tecnica_elegida", m);
